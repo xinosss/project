@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Проблемные зоны</h2>
+<form class="filters">
+  <label>Год
+    <select name="year">
+      {% for y in years %}<option value="{{ y.year }}" {% if selected_year == y.year %}selected{% endif %}>{{ y.year }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Проблема
+    <select name="problem_type">
+      <option value="" {% if not selected_problem %}selected{% endif %}>Все проблемы</option>
+      {% for problem_type in problem_types %}
+      <option value="{{ problem_type }}" {% if selected_problem == problem_type %}selected{% endif %}>{{ problem_type }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button>Применить</button>
+</form>
+<div class="report-actions no-print">
+  <a class="button-link" href="{{ url_for('export_data', dataset='problem_zones') }}{% if request.query_string %}?{{ request.query_string.decode() }}{% endif %}">Скачать CSV</a>
+  <button type="button" class="button-link button-reset" onclick="window.print()">Печать / Сохранить PDF</button>
+</div>
+<div class="insight"><strong>Аналитический вывод:</strong> система выделяет районы, где показатели отклоняются от среднеобластного уровня или ухудшились по сравнению с предыдущим годом{% if selected_problem %}. Выбранный тип проблемы: {{ selected_problem }}{% endif %}.</div>
+
+<div class="priority-scale">
+  <h3>Шкала назначения приоритета</h3>
+  <div class="priority-scale-grid">
+    <div class="priority-scale-item priority-low"><strong>Низкий</strong><span>отклонение менее 10%</span></div>
+    <div class="priority-scale-item priority-medium"><strong>Средний</strong><span>отклонение от 10% до 19,99%</span></div>
+    <div class="priority-scale-item priority-high"><strong>Высокий</strong><span>отклонение 20% и более</span></div>
+  </div>
+  <p class="hint">Отклонение рассчитывается как разница между базой сравнения и текущим значением в процентах от базы сравнения. Для показателей ниже среднего базой является среднее по области, для снижения к прошлому году — значение предыдущего года.</p>
+</div>
+
+<table>
+  <tr><th>Район</th><th>Проблема</th><th>Значение</th><th>База сравнения</th><th>Отклонение</th><th>Приоритет</th></tr>
+  {% for p in problems %}
+  <tr class="priority-{{ p.priority|lower }}"><td>{{ p.district_name }}</td><td>{{ p.problem }}</td><td>{{ '%.2f'|format(p.value) }} {{ p.unit }}</td><td>{{ '%.2f'|format(p.reference) }} {{ p.unit }}</td><td>{{ '%.2f'|format(p.deviation_percent) }}%</td><td>{{ p.priority }}</td></tr>
+  {% endfor %}
+</table>
+{% if not problems %}<p class="hint">По выбранному году проблемные зоны не обнаружены или недостаточно данных для анализа.</p>{% endif %}
+{% endblock %}

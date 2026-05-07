@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Рейтинг районов</h2>
+<form class="filters">
+  <select name="year"><option value="">Все годы</option>{% for y in filters.years %}<option value="{{y.year}}" {% if selected_year==y.year %}selected{% endif %}>{{y.year}}</option>{% endfor %}</select>
+  <select name="crop_name">
+    <option value="">Все культуры</option>
+    {% for name in rating_crop_options %}<option value="{{ name }}" {% if selected_crop_name == name %}selected{% endif %}>{{ name }}</option>{% endfor %}
+  </select>
+  <button>Применить</button>
+</form>
+<div class="report-actions no-print">
+  <a class="button-link" href="{{ url_for('export_data', dataset='ratings') }}{% if request.query_string %}?{{ request.query_string.decode() }}{% endif %}">Скачать CSV</a>
+  <button type="button" class="button-link button-reset" onclick="window.print()">Печать / Сохранить PDF</button>
+</div>
+
+<div class="cards three">
+  <div class="card"><h3>По урожайности кормовых культур</h3><p class="small-insight">{{ insights.yield }}</p><ol>{% for r in yield_rows %}<li>{{r.district_name}} — {{'%.2f'|format(r.value)}} ц/га</li>{% endfor %}</ol></div>
+  <div class="card"><h3>По посевной площади кормовых культур</h3><p class="small-insight">{{ insights.area }}</p><ol>{% for r in area_rows %}<li>{{r.district_name}} — {{'%.2f'|format(r.value)}} га</li>{% endfor %}</ol></div>
+  <div class="card"><h3>По объему внесения минеральных удобрений</h3><p class="small-insight">{{ insights.fertilizers }}</p><ol>{% for r in fert_rows %}<li>{{r.district_name}} — {{'%.2f'|format(r.value)}} ц</li>{% endfor %}</ol></div>
+</div>
+<canvas id="ratingChart"></canvas>
+<h3>Отклонение районов от среднего по области</h3>
+<h4>Урожайность кормовых культур</h4>
+<table><tr><th>Район</th><th>Значение показателя, ц/га</th><th>Среднее по области, ц/га</th><th>Отклонение от среднего, ц/га</th></tr>{% for r in yield_rows %}<tr><td>{{r.district_name}}</td><td>{{'%.2f'|format(r.value)}}</td><td>{{'%.2f'|format(r.region_avg)}}</td><td>{{'%+.2f'|format(r.deviation)}}</td></tr>{% endfor %}</table>
+<h4>Посевная площадь кормовых культур</h4>
+<table><tr><th>Район</th><th>Значение показателя, га</th><th>Среднее по области, га</th><th>Отклонение от среднего, га</th></tr>{% for r in area_rows %}<tr><td>{{r.district_name}}</td><td>{{'%.2f'|format(r.value)}}</td><td>{{'%.2f'|format(r.region_avg)}}</td><td>{{'%+.2f'|format(r.deviation)}}</td></tr>{% endfor %}</table>
+<h4>Объем внесения минеральных удобрений</h4>
+<table><tr><th>Район</th><th>Значение показателя, ц</th><th>Среднее по области, ц</th><th>Отклонение от среднего, ц</th></tr>{% for r in fert_rows %}<tr><td>{{r.district_name}}</td><td>{{'%.2f'|format(r.value)}}</td><td>{{'%.2f'|format(r.region_avg)}}</td><td>{{'%+.2f'|format(r.deviation)}}</td></tr>{% endfor %}</table>
+{% endblock %}
+{% block scripts %}<script>barChart('ratingChart', {{ yield_rows|tojson }}, 'district_name','value','Рейтинг районов по урожайности кормовых культур','Урожайность кормовых культур, ц/га');</script>{% endblock %}

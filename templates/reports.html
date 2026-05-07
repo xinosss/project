@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Отчеты</h2>
+<form class="filters no-print">
+  <select name="type" id="reportType">
+    <option value="sown_areas" {% if report_type=='sown_areas' %}selected{% endif %}>Посевные площади кормовых культур</option>
+    <option value="yield" {% if report_type=='yield' %}selected{% endif %}>Урожайность кормовых культур</option>
+    <option value="fertilizers" {% if report_type=='fertilizers' %}selected{% endif %}>Объем внесения минеральных удобрений</option>
+    <option value="temperature" {% if report_type=='temperature' %}selected{% endif %}>Средняя температура воздуха</option>
+    <option value="index" {% if report_type=='index' %}selected{% endif %}>Индекс производства продукции растениеводства</option>
+  </select>
+  <select name="district_id">
+    <option value="">Все районы</option>
+    {% for d in filters.districts %}<option value="{{ d.district_id }}" {% if selected.district_id == d.district_id %}selected{% endif %}>{{ d.district_name }}</option>{% endfor %}
+  </select>
+  <select name="crop_name" id="reportCrop">
+    <option value="">Все культуры</option>
+    {% for name in crop_name_options %}<option value="{{ name }}" {% if selected.crop_name == name %}selected{% endif %}>{{ name }}</option>{% endfor %}
+  </select>
+  <select name="year_from">
+    <option value="">Год с</option>
+    {% for y in filters.years %}<option value="{{ y.year }}" {% if selected.year_from == y.year %}selected{% endif %}>{{ y.year }}</option>{% endfor %}
+  </select>
+  <select name="year_to">
+    <option value="">Год по</option>
+    {% for y in filters.years %}<option value="{{ y.year }}" {% if selected.year_to == y.year %}selected{% endif %}>{{ y.year }}</option>{% endfor %}
+  </select>
+  <input type="hidden" name="include_chart" value="0">
+  <label class="checkbox-label"><input type="checkbox" name="include_chart" value="1" {% if include_chart %}checked{% endif %}> Включить диаграмму</label>
+  <button>Сформировать отчет</button>
+</form>
+<div class="report-actions no-print">
+  <a class="button-link" href="{{ url_for('export_data', dataset=report['type'] if report['type'] else 'sown_areas') }}{% if request.query_string %}?{{ request.query_string.decode() }}{% endif %}">Скачать отчет CSV</a>
+  <button type="button" class="button-link button-reset" onclick="window.print()">Печать / Сохранить PDF</button>
+</div>
+<section class="report-box">
+  <h3>{{ report.title }}</h3>
+  <div class="report-meta">
+    <span>Дата формирования: {{ generated_date }}</span>
+    <span>Период: {{ selected.year_from or 'первый доступный год' }} — {{ selected.year_to or 'последний доступный год' }}</span>
+  </div>
+  <div class="insight"><strong>Аналитический вывод:</strong> {{ report.insight.text }}</div>
+  {% if include_chart %}
+    <h4>{{ report.report_chart.title }}</h4>
+    <canvas id="reportChart"></canvas>
+  {% endif %}
+  <h4>Таблица данных</h4>
+  <table>
+    <tr>{% for key, title in report.columns %}<th>{{ title }}</th>{% endfor %}</tr>
+    {% for row in report.rows %}
+      <tr>{% for key, title in report.columns %}<td>{{ row.get(key, '') }}</td>{% endfor %}</tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+(function(){
+  const typeSelect = document.getElementById('reportType');
+  const cropSelect = document.getElementById('reportCrop');
+  function toggleCrop(){
+    if(!typeSelect || !cropSelect) return;
+    const needCrop = ['sown_areas', 'yield'].includes(typeSelect.value);
+    cropSelect.style.display = needCrop ? '' : 'none';
+    cropSelect.disabled = !needCrop;
+  }
+  toggleCrop();
+  if(typeSelect) typeSelect.addEventListener('change', toggleCrop);
+})();
+{% if include_chart %}
+  renderReportChart('reportChart', {{ report.report_chart|tojson }});
+{% endif %}
+</script>
+{% endblock %}

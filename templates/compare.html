@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Сравнение районов</h2>
+<form class="filters">
+  <select name="district_1">{% for d in filters.districts %}<option value="{{ d.district_id }}" {% if comparison.district_1 == d.district_id %}selected{% endif %}>{{ d.district_name }}</option>{% endfor %}</select>
+  <select name="district_2">{% for d in filters.districts %}<option value="{{ d.district_id }}" {% if comparison.district_2 == d.district_id %}selected{% endif %}>{{ d.district_name }}</option>{% endfor %}</select>
+  <select name="metric">
+    <option value="yield" {% if metric == 'yield' %}selected{% endif %}>Урожайность кормовых культур</option>
+    <option value="area" {% if metric == 'area' %}selected{% endif %}>Посевная площадь кормовых культур</option>
+    <option value="fertilizers" {% if metric == 'fertilizers' %}selected{% endif %}>Объем внесения минеральных удобрений</option>
+    <option value="temperature" {% if metric == 'temperature' %}selected{% endif %}>Средняя температура воздуха</option>
+    <option value="index" {% if metric == 'index' %}selected{% endif %}>Индекс производства продукции растениеводства</option>
+  </select>
+  <select name="crop_name"><option value="">Все культуры</option>{% for name in crop_name_options %}<option value="{{ name }}" {% if selected.crop_name == name %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+  <select name="year_from"><option value="">Год с</option>{% for y in filters.years %}<option value="{{ y.year }}" {% if selected.year_from == y.year %}selected{% endif %}>{{ y.year }}</option>{% endfor %}</select>
+  <select name="year_to"><option value="">Год по</option>{% for y in filters.years %}<option value="{{ y.year }}" {% if selected.year_to == y.year %}selected{% endif %}>{{ y.year }}</option>{% endfor %}</select>
+  <button>Применить</button>
+</form>
+<div class="report-actions no-print">
+  <a class="button-link" href="{{ url_for('export_data', dataset='compare') }}{% if request.query_string %}?{{ request.query_string.decode() }}{% endif %}">Скачать CSV</a>
+  <button type="button" class="button-link button-reset" onclick="window.print()">Печать / Сохранить PDF</button>
+</div>
+<canvas id="compareChart"></canvas>
+<div class="insight"><strong>Аналитический вывод:</strong> {{ comparison.insight }}</div>
+<table>
+  <tr><th>Год</th><th>{{ comparison.district_1_name }}</th><th>{{ comparison.district_2_name }}</th><th>Разница</th></tr>
+  {% for r in comparison.rows %}
+  <tr><td>{{ r.year }}</td><td>{% if r.district_1 is not none %}{{ '%.2f'|format(r.district_1) }} {{ comparison.unit }}{% endif %}</td><td>{% if r.district_2 is not none %}{{ '%.2f'|format(r.district_2) }} {{ comparison.unit }}{% endif %}</td><td>{% if r.difference is not none %}{{ '%+.2f'|format(r.difference) }} {{ comparison.unit }}{% endif %}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
+{% block scripts %}
+<script>
+lineChart('compareChart', {{ comparison.rows|tojson }}, 'year', [
+  {key:'district_1', label:'{{ comparison.district_1_name }}', color:'#2a6f97'},
+  {key:'district_2', label:'{{ comparison.district_2_name }}', color:'#52b788'}
+], 'Год', '{{ comparison.label }}, {{ comparison.unit }}');
+</script>
+{% endblock %}

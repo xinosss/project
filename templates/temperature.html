@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Температура воздуха</h2>
+{% set show_crop = false %}{% include '_filters.html' %}
+<a class="button-link" href="{{ url_for('export_data', dataset='temperature') }}{% if request.query_string %}?{{ request.query_string.decode() }}{% endif %}">Скачать CSV</a>
+<canvas id="chart"></canvas>
+<div class="insight"><strong>Аналитический вывод:</strong> {{ insight.text }}</div>
+<table><tr><th>Год</th><th>Район</th><th>Средняя температура воздуха, °C</th></tr>
+{% for r in rows %}<tr><td>{{r.year}}</td><td>{{r.district_name}}</td><td>{{'%.2f'|format(r.avg_temperature)}}</td></tr>{% endfor %}
+</table>
+<h3>Аналитика динамики средней температуры воздуха</h3>
+<table><tr><th>Год</th><th>Значение показателя, °C</th><th>Абсолютное изменение, °C</th><th>Темп роста, %</th></tr>
+{% for r in chart %}<tr><td>{{r.year}}</td><td>{{'%.2f'|format(r.value)}}</td><td>{{'%.2f'|format(r.abs_change) if r.abs_change is not none else '—'}}</td><td>{{'%.2f'|format(r.growth_rate) if r.growth_rate is not none else '—'}}</td></tr>{% endfor %}
+</table>
+{% endblock %}
+{% block scripts %}<script>singleLineChart('chart', {{ chart|tojson }}, 'Динамика средней температуры воздуха', 'Температура, °C');</script>{% endblock %}

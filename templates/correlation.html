@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Взаимосвязь показателей</h2>
+<form class="filters">
+<select name="district_id"><option value="">Все районы</option>{% for d in filters.districts %}<option value="{{d.district_id}}" {% if selected_district==d.district_id %}selected{% endif %}>{{d.district_name}}</option>{% endfor %}</select>
+<select name="mode"><option value="fertilizer" {% if mode=='fertilizer' %}selected{% endif %}>Урожайность кормовых культур и объем внесения минеральных удобрений</option><option value="temperature" {% if mode=='temperature' %}selected{% endif %}>Урожайность кормовых культур и средняя температура воздуха</option></select>
+<button>Применить</button></form>
+<div class="report-actions no-print">
+  <a class="button-link" href="{{ url_for('export_data', dataset='correlation') }}{% if request.query_string %}?{{ request.query_string.decode() }}{% endif %}">Скачать CSV</a>
+  <button type="button" class="button-link button-reset" onclick="window.print()">Печать / Сохранить PDF</button>
+</div>
+<div class="insight">
+  <p>Коэффициент корреляции Пирсона: <strong>{{ '%.4f'|format(stats.r) if stats.r is not none else 'недостаточно данных' }}</strong></p>
+  <p>Уравнение линейной регрессии: <strong>{{ 'Y = %.4f + %.4fX'|format(stats.a, stats.b) if stats.a is not none else 'недостаточно данных' }}</strong></p>
+  <p><strong>Интерпретация взаимосвязи:</strong> {{ stats.interpretation }}</p>
+  <p class="hint">Шкала: 0.00–0.30 — слабая связь, 0.30–0.70 — умеренная связь, 0.70–1.00 — сильная связь.</p>
+</div>
+<canvas id="scatter"></canvas>
+<table><tr><th>Год</th><th>{{ 'Объем внесения минеральных удобрений, ц' if mode == 'fertilizer' else 'Средняя температура воздуха, °C' }}</th><th>Урожайность кормовых культур, ц/га</th></tr>{% for p in points %}<tr><td>{{p.year}}</td><td>{{'%.2f'|format(p.x)}}</td><td>{{'%.2f'|format(p.y)}}</td></tr>{% endfor %}</table>
+{% endblock %}
+{% block scripts %}<script>
+const xTitle = {{ ('Объем внесения минеральных удобрений, ц' if mode == 'fertilizer' else 'Средняя температура воздуха, °C')|tojson }};
+scatterWithTrend('scatter', {{ points|tojson }}, {{ stats.line|tojson }}, xTitle, 'Урожайность кормовых культур, ц/га');
+</script>{% endblock %}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}BI Кормопроизводство{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <div class="brand-block">
+      <div class="brand-badge">BI</div>
+      <div>
+        <h1>BI-система кормопроизводства региона</h1>
+        <p>Аналитическая поддержка управления кормопроизводством</p>
+      </div>
+    </div>
+    <nav class="nav-menu">
+      <a class="{{ 'active' if request.path == '/' else '' }}" href="/">Главная</a>
+      <span class="nav-separator"><span>Показатели</span></span>
+      <a class="{{ 'active' if request.path == '/sown-areas' else '' }}" href="/sown-areas">Посевные площади</a>
+      <a class="{{ 'active' if request.path == '/yield' else '' }}" href="/yield">Урожайность</a>
+      <a class="{{ 'active' if request.path == '/fertilizers' else '' }}" href="/fertilizers">Удобрения</a>
+      <a class="{{ 'active' if request.path == '/temperature' else '' }}" href="/temperature">Температура</a>
+      <a class="{{ 'active' if request.path == '/plant-index' else '' }}" href="/plant-index">Индекс</a>
+      <span class="nav-separator"><span>Аналитика</span></span>
+      <a class="{{ 'active' if request.path == '/ratings' else '' }}" href="/ratings">Рейтинг</a>
+      <a class="{{ 'active' if request.path == '/compare' else '' }}" href="/compare">Сравнение</a>
+      <a class="{{ 'active' if request.path == '/problem-zones' else '' }}" href="/problem-zones">Проблемные зоны</a>
+      <a class="{{ 'active' if request.path == '/forecast' else '' }}" href="/forecast">Прогноз</a>
+      <a class="{{ 'active' if request.path == '/correlation' else '' }}" href="/correlation">Взаимосвязь</a>
+      <a class="{{ 'active' if request.path == '/reports' else '' }}" href="/reports">Отчеты</a>
+    </nav>
+  </div>
+</header>
+<main class="container">
+  {% block content %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

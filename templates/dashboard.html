@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<p class="intro">BI-система аналитической поддержки управления кормопроизводством региона.</p>
+{% if kpi.latest_year %}<p class="hint">Ключевые показатели рассчитаны за {{ kpi.latest_year }} год{% if kpi.previous_year %} и сопоставлены с {{ kpi.previous_year }} годом{% endif %}.</p>{% endif %}
+<section class="cards kpi-cards">
+  {% for card in kpi.cards %}
+  <div class="card kpi-card">
+    <h3>{{ card.title }}</h3>
+    <p class="kpi-value">{{ '%.2f'|format(card.value or 0) }} <span>{{ card.unit }}</span></p>
+    <div class="kpi-change">{{ card.change }}</div>
+  </div>
+  {% endfor %}
+</section>
+<div class="dashboard-grid">
+  <section class="panel-main">
+    <canvas id="overviewChart"></canvas>
+    <div class="insight"><strong>Аналитический вывод по посевным площадям кормовых культур:</strong> {{ area_insight.text }}</div>
+    <div class="insight"><strong>Аналитический вывод по урожайности кормовых культур:</strong> {{ yield_insight.text }}</div>
+  </section>
+  <aside class="panel-side">
+    <div class="card">
+      <h3>Топ-5 районов по {{ top_bottom.label }}</h3>
+      <ol class="compact-list">{% for r in top_bottom.top %}<li>{{ r.district_name }} — {{ '%.2f'|format(r.value) }}</li>{% endfor %}</ol>
+    </div>
+    <div class="card">
+      <h3>Анти-топ-5 районов по {{ top_bottom.label }}</h3>
+      <ol class="compact-list">{% for r in top_bottom.bottom %}<li>{{ r.district_name }} — {{ '%.2f'|format(r.value) }}</li>{% endfor %}</ol>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+lineChart('overviewChart', {{ trend|tojson }}, 'year', [
+  {key:'total_area', label:'Посевные площади кормовых культур, га', color:'#2a6f97'},
+  {key:'weighted_yield', label:'Взвешенная урожайность кормовых культур, ц/га', color:'#52b788'}
+], 'Год', 'Посевная площадь, га / урожайность, ц/га', {onlyVisibleStartYears: {weighted_yield: 2012}});
+</script>
+{% endblock %}
